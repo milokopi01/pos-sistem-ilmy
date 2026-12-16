@@ -1,16 +1,26 @@
 {
   "name": "PPKI POS Cyberpunk — Kelab Keusahawanan PPKI",
   "short_name": "PPKI POS",
-  "description": "Sistem POS moden Cyberpunk 3D Obsidian & High-Tech HUD untuk Kelab Keusahawanan PPKI.",
+  "description": "Sistem POS moden 5 templet warna (putih lalai) untuk Kelab Keusahawanan PPKI — POS, inventori, resit custom, printer terma Bluetooth/USB.",
   "lang": "ms-MY",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#070709",
-  "theme_color": "#070709",
+  "background_color": "#F4F6FB",
+  "theme_color": "#FFFFFF",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }

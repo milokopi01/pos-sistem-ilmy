@@ -1,38 +1,37 @@
 /************************************************************
- * PPKI POS CYBERPUNK v1.0 — Code.gs
+ * PPKI POS CYBERPUNK v2.0 — Code.gs
  * Kelab Keusahawanan PPKI SMK Sg Kob
- *
- * CARA PASANG (ringkas):
- * 1. Muat naik fail Excel database ke Google Drive, buka
- *    dengan Google Sheets (File > Save as Google Sheets).
- * 2. Dalam Sheet itu: Extensions > Apps Script, tampal
- *    keseluruhan fail ini, Save.
- * 3. Deploy > New deployment > Web app
- *    Execute as: Me | Who has access: Anyone
- * 4. Salin URL Web App, tampal pada API_URL dalam index.html.
- *
- * SPREADSHEET_ID kosong = guna Sheet tempat skrip ini dibuka
- * (cara disyorkan). Isi ID hanya jika skrip berasingan.
+ ************************************************************/
+const SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1wj-A6qNNXqJE2aJEJqNOBhPdB_Ct2MdyyZq2_BxUrnI/edit?gid=0#gid=0";
+/* Baris ke-5 di atas ialah URL Google Sheet database.
+ * ID Sheet diekstrak automatik oleh ss_() di bawah.
+ * Jika Sheet bertukar, ganti URL pada baris ke-5 sahaja,
+ * kemudian Deploy > Manage deployments > Edit > New version.
  * JANGAN kongsi fail ini dalam repo awam.
  ************************************************************/
-const SPREADSHEET_ID = "";
-const VERSI_BACKEND = "1.0";
+const VERSI_BACKEND = "2.0";
 
 const TAB = {
   tetapan:  { nama: "TETAPAN",      kepala: ["kunci", "nilai"] },
-  produk:   { nama: "PRODUK",       kepala: ["id","kod","barcode","nama","kategori","jenis","uom","kos","harga","harga_borong","harga_stokis","harga_ejen","harga_dropship","stok","paras_restok","tarikh_luput","gambar","aktif"] },
-  pelanggan:{ nama: "PELANGGAN",    kepala: ["id","nama","telefon","emel","jenis","alamat","nota"] },
+  produk:   { nama: "PRODUK",       kepala: ["id","kod","barcode","nama","kategori","jenis","uom","kos","harga","harga_borong","harga_stokis","harga_ejen","harga_dropship","stok","paras_restok","tarikh_luput","gambar","aktif","ikon","bersiri"] },
+  pelanggan:{ nama: "PELANGGAN",    kepala: ["id","nama","telefon","emel","jenis","alamat","nota","mata"] },
   pembekal: { nama: "PEMBEKAL",     kepala: ["id","nama","telefon","emel","jenis","alamat","nota"] },
-  jualan:   { nama: "JUALAN",       kepala: ["client_id","no_resit","tarikh","pelanggan","juruwang","subjumlah","diskaun","cukai","jumlah","kos","bayaran","bayar","baki","status"] },
-  item:     { nama: "JUALAN_ITEM",  kepala: ["client_id","no_resit","produk_id","kod","nama","kategori","qty","harga","kos","uom"] },
+  jualan:   { nama: "JUALAN",       kepala: ["client_id","no_resit","tarikh","pelanggan","juruwang","subjumlah","diskaun","cukai","jumlah","kos","bayaran","bayar","baki","status","jenis_pesanan","no_meja"] },
+  item:     { nama: "JUALAN_ITEM",  kepala: ["client_id","no_resit","produk_id","kod","nama","kategori","qty","harga","kos","uom","siri"] },
   ledger:   { nama: "STOK_LEDGER",  kepala: ["tarikh","produk","kod","jenis","qty","kos","rujukan","nota"] },
   belian:   { nama: "PEMBELIAN",    kepala: ["id","tarikh","produk_id","kod","produk","pembekal","qty","kos","jumlah","nota"] },
-  dokumen:  { nama: "DOKUMEN",      kepala: ["id","no","jenis","tarikh","pelanggan","subjumlah","diskaun","cukai","jumlah","status","item_json"] }
+  dokumen:  { nama: "DOKUMEN",      kepala: ["id","no","jenis","tarikh","pelanggan","subjumlah","diskaun","cukai","jumlah","status","item_json"] },
+  pengguna: { nama: "PENGGUNA",     kepala: ["id","nama","peranan","pin","aktif"] },
+  syif:     { nama: "SYIF",         kepala: ["id","juruwang","mula","tamat","modal","jualan_tunai","jumlah_jualan","bil_transaksi","tunai_dijangka"] },
+  pembayaran:{ nama: "PEMBAYARAN",  kepala: ["id","tarikh","pelanggan","jumlah","kaedah","nota"] },
+  audit:    { nama: "AUDIT",        kepala: ["tarikh","tindakan","butiran"] }
 };
 
 function ss_() {
-  return SPREADSHEET_ID ? SpreadsheetApp.openById(SPREADSHEET_ID)
-                        : SpreadsheetApp.getActiveSpreadsheet();
+  const padan = String(SPREADSHEET_URL).match(/\/spreadsheets\/d\/([A-Za-z0-9_-]+)/);
+  const id = padan ? padan[1] : String(SPREADSHEET_URL).trim();
+  return id ? SpreadsheetApp.openById(id)
+            : SpreadsheetApp.getActiveSpreadsheet();
 }
 function sheet_(kunci) {
   const def = TAB[kunci], buku = ss_();
@@ -41,6 +40,14 @@ function sheet_(kunci) {
     sh = buku.insertSheet(def.nama);
     sh.getRange(1, 1, 1, def.kepala.length).setValues([def.kepala]);
     sh.setFrozenRows(1);
+  } else {
+    // Migrasi automatik: pastikan baris kepala lengkap (kolum baharu v2 di hujung)
+    const kepalaSedia = sh.getRange(1, 1, 1, Math.max(def.kepala.length, sh.getLastColumn()))
+      .getValues()[0].map(String);
+    if (def.kepala.some((h, i) => kepalaSedia[i] !== h)) {
+      sh.getRange(1, 1, 1, def.kepala.length).setValues([def.kepala]);
+      sh.setFrozenRows(1);
+    }
   }
   return sh;
 }
@@ -95,6 +102,9 @@ function simpanTetapan_(objek) {
     else sh.appendRow([k, objek[k]]);
   });
 }
+function audit_(tindakan, butiran) {
+  try { tulisBaris_("audit", { tarikh: new Date().toISOString(), tindakan: tindakan, butiran: String(butiran || "") }); } catch (e) {}
+}
 function semakPin_(pin) {
   const betul = String(tetapan_().pin_admin || "1234");
   if (String(pin || "") !== betul) throw new Error("PIN Admin salah.");
@@ -138,7 +148,11 @@ function doGet(e) {
       pembekal: baca_("pembekal"),
       jualan: jualan,
       dokumen: dokumen,
-      ledger: baca_("ledger").slice(-300).reverse()
+      ledger: baca_("ledger").slice(-300).reverse(),
+      pengguna: baca_("pengguna").map(u => ({ id: u.id, nama: u.nama, peranan: u.peranan, aktif: u.aktif })),
+      belian: baca_("belian").slice(-300).reverse(),
+      syif: baca_("syif").slice(-100).reverse(),
+      pembayaran: baca_("pembayaran").slice(-300).reverse()
     }});
   } catch (err) {
     return json_({ ok: false, mesej: String(err && err.message || err) });
@@ -166,20 +180,26 @@ function doPost(e) {
       const produk = baca_("produk");
       j.item.forEach(i => {
         const p = produk.find(x => String(x.id) === String(i.id) || String(x.kod) === String(i.kod));
-        if (p) {
+        if (p && p.jenis !== "Servis" && i.jenis !== "Servis") {
           p.stok = (Number(p.stok) || 0) - (Number(i.qty) || 0);
           kemasKiniBaris_("produk", "id", p.id, p);
         }
         tulisBaris_("item", { client_id: j.client_id, no_resit: noResit, produk_id: i.id,
           kod: i.kod, nama: i.nama, kategori: i.kategori || "", qty: i.qty,
-          harga: i.harga, kos: i.kos, uom: i.uom || "" });
+          harga: i.harga, kos: i.kos, uom: i.uom || "", siri: i.siri || "" });
         tulisBaris_("ledger", { tarikh: j.tarikh, produk: i.nama, kod: i.kod, jenis: "JUALAN",
-          qty: -(Number(i.qty) || 0), kos: i.kos, rujukan: "POS-" + noResit, nota: "Jualan POS" });
+          qty: -(Number(i.qty) || 0), kos: i.kos, rujukan: "POS-" + noResit, nota: "Jualan POS" + (i.siri ? " • Siri " + i.siri : "") });
       });
       tulisBaris_("jualan", { client_id: j.client_id, no_resit: noResit, tarikh: j.tarikh,
         pelanggan: j.pelanggan, juruwang: j.juruwang, subjumlah: j.subjumlah, diskaun: j.diskaun,
         cukai: j.cukai, jumlah: j.jumlah, kos: j.kos, bayaran: j.bayaran, bayar: j.bayar,
-        baki: j.baki, status: j.status });
+        baki: j.baki, status: j.status, jenis_pesanan: j.jenis_pesanan || "", no_meja: j.no_meja || "" });
+      if (j.pelanggan && j.pelanggan !== "Cash Sales") {
+        const pel = baca_("pelanggan").find(x => String(x.nama) === String(j.pelanggan));
+        if (pel) { pel.mata = (Number(pel.mata) || 0) + Math.floor(Number(j.jumlah) || 0);
+                   kemasKiniBaris_("pelanggan", "id", pel.id, pel); }
+      }
+      audit_("JUALAN", noResit + " RM" + j.jumlah + " oleh " + (j.juruwang || ""));
       hasil.no_resit = noResit;
 
     } else if (action === "void_sale") {
@@ -241,8 +261,9 @@ function doPost(e) {
       const d = body.dokumen || {};
       if (!d.id || !d.jenis) throw new Error("Dokumen tidak lengkap.");
       const tetapan = tetapan_();
-      const kunciNo = d.jenis === "Invois" ? "no_invois_seterusnya" : "no_sebut_harga_seterusnya";
-      const awalan = d.jenis === "Invois" ? "INV-" : "Q-";
+      const kunciNo = d.jenis === "Invois" ? "no_invois_seterusnya"
+                    : d.jenis === "Nota Penghantaran" ? "no_do_seterusnya" : "no_sebut_harga_seterusnya";
+      const awalan = d.jenis === "Invois" ? "INV-" : d.jenis === "Nota Penghantaran" ? "DO-" : "Q-";
       const n = Number(tetapan[kunciNo]) || 10001;
       d.no = awalan + n;
       const simpan = {};
@@ -258,6 +279,64 @@ function doPost(e) {
       const t = body.tetapan || {};
       delete t.no_resit_seterusnya; // nombor resit dikawal pelayan
       simpanTetapan_(t);
+
+    } else if (action === "refund") {
+      semakPin_(body.pin);
+      const asal = baca_("jualan").find(x => String(x.client_id) === String(body.client_id));
+      if (!asal) throw new Error("Jualan asal tidak dijumpai.");
+      if (String(asal.status).toUpperCase() === "BATAL") throw new Error("Jualan sudah dibatalkan.");
+      const tetapanR = tetapan_();
+      const noR = "R-" + String(Number(tetapanR.no_resit_seterusnya) || 10001);
+      simpanTetapan_({ no_resit_seterusnya: (Number(tetapanR.no_resit_seterusnya) || 10001) + 1 });
+      const produkR = baca_("produk");
+      baca_("item").filter(i => String(i.client_id) === String(body.client_id)).forEach(i => {
+        const p = produkR.find(x => String(x.id) === String(i.produk_id) || String(x.kod) === String(i.kod));
+        if (p && p.jenis !== "Servis") { p.stok = (Number(p.stok) || 0) + (Number(i.qty) || 0); kemasKiniBaris_("produk", "id", p.id, p); }
+        tulisBaris_("ledger", { tarikh: new Date().toISOString(), produk: i.nama, kod: i.kod,
+          jenis: "PULANGAN", qty: Number(i.qty) || 0, kos: i.kos, rujukan: noR, nota: "Pulangan resit " + asal.no_resit });
+      });
+      tulisBaris_("jualan", { client_id: "R" + Date.now().toString(36), no_resit: noR,
+        tarikh: new Date().toISOString(), pelanggan: asal.pelanggan, juruwang: asal.juruwang,
+        subjumlah: -(Number(asal.subjumlah) || 0), diskaun: -(Number(asal.diskaun) || 0),
+        cukai: -(Number(asal.cukai) || 0), jumlah: -(Number(asal.jumlah) || 0),
+        kos: -(Number(asal.kos) || 0), bayaran: asal.bayaran, bayar: -(Number(asal.jumlah) || 0),
+        baki: 0, status: "PULANGAN", jenis_pesanan: asal.jenis_pesanan || "", no_meja: asal.no_meja || "" });
+      audit_("PULANGAN", noR + " untuk resit " + asal.no_resit);
+      hasil.no_resit = noR;
+
+    } else if (action === "debt_payment") {
+      const b = body.pembayaran || {};
+      if (!b.pelanggan || !(Number(b.jumlah) > 0)) throw new Error("Bayaran hutang tidak lengkap.");
+      tulisBaris_("pembayaran", b);
+      let bakiBayar = Number(b.jumlah);
+      baca_("jualan")
+        .filter(j => String(j.pelanggan) === String(b.pelanggan) && String(j.status).toUpperCase() === "HUTANG")
+        .sort((x, y) => String(x.tarikh).localeCompare(String(y.tarikh)))
+        .forEach(j => { if (bakiBayar >= Number(j.jumlah)) { bakiBayar -= Number(j.jumlah);
+                        j.status = "DIBAYAR"; kemasKiniBaris_("jualan", "client_id", j.client_id, j); } });
+      audit_("BAYAR HUTANG", b.pelanggan + " RM" + b.jumlah);
+
+    } else if (action === "user_save") {
+      semakPin_(body.pin);
+      const u = body.pengguna || {};
+      if (!u.id || !u.nama) throw new Error("Pengguna tidak lengkap.");
+      const sediaU = baca_("pengguna").find(x => String(x.id) === String(u.id));
+      if (!u.pin && sediaU) u.pin = sediaU.pin;
+      if (!kemasKiniBaris_("pengguna", "id", u.id, u)) tulisBaris_("pengguna", u);
+      audit_("PENGGUNA", u.nama + " (" + (u.peranan || "Juruwang") + ")");
+
+    } else if (action === "login") {
+      const u = baca_("pengguna").find(x => String(x.id) === String(body.id));
+      if (!u || String(u.aktif || "YA").toUpperCase() === "TIDAK") throw new Error("Pengguna tidak aktif.");
+      if (String(u.pin || "") !== String(body.pin || "")) throw new Error("PIN log masuk salah.");
+      audit_("LOG MASUK", u.nama);
+      hasil.nama = u.nama; hasil.peranan = u.peranan;
+
+    } else if (action === "shift_save") {
+      const sy = body.syif || {};
+      if (!sy.id) throw new Error("Syif tidak lengkap.");
+      if (!kemasKiniBaris_("syif", "id", sy.id, sy)) tulisBaris_("syif", sy);
+      audit_(sy.tamat ? "TUTUP SYIF" : "BUKA SYIF", (sy.juruwang || "") + " modal RM" + (sy.modal || 0));
 
     } else {
       throw new Error("Tindakan tidak dikenali: " + action);
