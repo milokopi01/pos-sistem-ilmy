@@ -1,5 +1,5 @@
-/* PPKI POS Cyberpunk v3.1 — service worker */
-const CACHE = "ppki-pos-cyberpunk-v3-1";
+/* PPKI POS Cyberpunk v3.4 — service worker */
+const CACHE = "ppki-pos-cyberpunk-v3-4";
 const FAIL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FAIL)).then(() => self.skipWaiting()));

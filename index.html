@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
 <meta charset="UTF-8">
-<script>const API_URL = "https://script.google.com/macros/s/AKfycbw272GOpFqur5sqBV-6Dxu6ZaKbNipjxZKWyCOu3xb6fKDiNsFV8qFZoUhr6qnJEbw/exec";</script>
+<script>const API_URL = "https://script.google.com/macros/s/AKfycbwRVQDkBQ7G2KnGa4DTOuOfXG1Wo7ZnqdM7aE004QAxIiHTL8ofHMWxjIEMw_Y-EO34/exec";</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PPKI POS Cyberpunk — Kelab Keusahawanan PPKI</title>
 <meta name="theme-color" id="metaTema" content="#FFFFFF">
@@ -115,7 +115,7 @@ th{font-size:11px}td{color:var(--text)}
   <div><h1>PPKI POS <span>Cyberpunk</span></h1><div class="sub" id="namaKedaiAtas">Kelab Keusahawanan PPKI</div></div>
   <div class="spacer"></div>
   <div class="pill sembunyi">JURUWANG<br><b id="juruwangAtas">—</b></div>
-  <div class="pill"><span class="dot" id="dotStatus"></span><b id="statusSambungan">Memuatkan…</b><div class="sub"><span class="meterSync"></span><span id="statusKecil">HUD v3.1</span></div></div>
+  <div class="pill"><span class="dot" id="dotStatus"></span><b id="statusSambungan">Memuatkan…</b><div class="sub"><span class="meterSync"></span><span id="statusKecil">HUD v3.4</span></div></div>
  </div>
  <nav id="navUtama">
   <button data-skrin="dashboard" class="aktif">▦ Dashboard</button>
@@ -310,7 +310,7 @@ th{font-size:11px}td{color:var(--text)}
    <div class="ledline"></div><div class="mono" id="infoSambungan"></div><div style="height:14px"></div>
    <div class="baris"><button onclick="muatData(true)">Segarkan Data</button><button onclick="segerakPending()">Segerak Jualan Tertunda</button></div>
    <div style="height:10px"></div><button class="bahaya" style="width:100%" onclick="padamDataDemo()">Padam Data Demo Peranti Ini</button>
-   <p class="sub" style="line-height:1.7;margin-top:16px">PIN Admin lalai 1234 — tukar dalam Tetapan Kedai selepas pasang. PIN diperlukan untuk padam produk, batal jualan, laras stok dan simpan tetapan.</p>
+   <p class="sub" style="line-height:1.7;margin-top:16px">Master Admin: nama pengguna "admin". Tukar kata laluan lalai dalam Tetapan Kedai selepas pasang. PIN diperlukan untuk padam produk, batal jualan, laras stok dan simpan tetapan.</p>
    <div class="ledline"></div>
    <div class="baris"><button onclick="sandaranJSON()">⬇ Sandaran Semua Data (JSON)</button><button onclick="paparPelanggan()">🖥 Paparan Pelanggan</button></div>
   </div>
@@ -337,9 +337,9 @@ th{font-size:11px}td{color:var(--text)}
   <div class="kad" data-koord="SET.09"><h2>Sandaran &amp; Keselamatan</h2>
    <p style="color:var(--muted);line-height:1.8">• Log masuk token wajib — API menolak permintaan tanpa token sah.<br>
    • PIN disimpan berhash, percubaan salah dihadkan.<br>
-   • Data auto kemas kini setiap 12 saat dari satu URL Web App sahaja.<br>
-   • Sandaran salinan Sheet boleh dibuat terus dari sini.</p>
-   <div class="baris"><button onclick="sandaranPelayan()">☁ Sandaran Sheet Sekarang</button>
+   • Data dikemas kini secara automatik.<br>
+   • Sandaran data boleh dibuat terus dari sini.</p>
+   <div class="baris"><button onclick="sandaranPelayan()">☁ Sandaran Data Sekarang</button>
    <button onclick="logKeluar()">Log Keluar</button></div>
    <div class="mono" id="infoSync" style="margin-top:12px"></div>
   </div>
@@ -374,8 +374,9 @@ th{font-size:11px}td{color:var(--text)}
    • Telefon, tablet, laptop, desktop &amp; TV: susun atur berubah ikut saiz skrin, butang besar mesra sentuh.</p>
   </div>
   <div class="kad" data-koord="SET.07"><h2>Pengguna &amp; Syif</h2>
+   <p class="sub" style="line-height:1.7">Hanya <b>Master Admin</b> boleh menetapkan nama pengguna dan kata laluan pengguna lain.</p>
    <div id="senaraiPengguna"></div>
-   <div class="baris" style="margin-top:10px"><button class="utama" onclick="borangPengguna()">+ Pengguna / Juruwang</button></div>
+   <div class="baris" style="margin-top:10px"><button class="utama" id="butangTambahPengguna" onclick="borangPengguna()">+ Tetapkan Pengguna Baharu</button></div>
    <div class="ledline"></div><div id="statusSyif"></div>
    <div class="baris" style="margin-top:10px"><button onclick="bukaSyif()">▶ Buka Syif</button><button onclick="tutupSyif()">⏹ Tutup Syif (Laporan Z)</button></div>
   </div>
@@ -387,9 +388,9 @@ th{font-size:11px}td{color:var(--text)}
 <div class="baris" style="margin-top:16px"><button onclick="tutupModal()">Tutup</button><button class="utama" id="modalOk">Simpan</button></div></div></div>
 <div id="kunciLogMasuk"><div class="kad" data-koord="SYS.LOGIN" style="width:min(440px,100%)">
  <div style="text-align:center;font-size:52px">⬢</div><h2 style="text-align:center">Log Masuk PPKI POS</h2>
- <p style="color:var(--muted);text-align:center;line-height:1.7">Data hanya dibaca dari satu URL Web App pada baris ke-5. Log masuk diperlukan untuk keselamatan.</p>
- <label>Pengguna (kosongkan untuk Admin)</label><input id="loginNama" list="senaraiJuruwang" placeholder="Admin">
- <div style="height:10px"></div><label>PIN</label><input id="loginPinUtama" type="password" inputmode="numeric" placeholder="••••">
+ <p style="color:var(--muted);text-align:center;line-height:1.7">Selamat datang. Sila log masuk untuk menggunakan sistem POS ini.</p>
+ <label>Nama pengguna</label><input id="loginNama" list="senaraiJuruwang" placeholder="admin" autocomplete="username">
+ <div style="height:10px"></div><label>Kata laluan / PIN</label><input id="loginPinUtama" type="password" placeholder="••••" autocomplete="current-password">
  <div style="height:14px"></div><button class="utama" style="width:100%;padding:16px" onclick="logMasukUtama()">⬢ LOG MASUK</button>
  <div class="baris" style="margin-top:10px"><button onclick="logKeluar()">Log Keluar Peranti Ini</button></div>
 </div></div>
@@ -399,9 +400,9 @@ th{font-size:11px}td{color:var(--text)}
 <script>
 /* ============================================================
    PPKI POS CYBERPUNK v3.0
-   URL Web App ditetapkan pada baris ke-5 fail ini (API_URL).
+   
 ============================================================ */
-const VERSI = "3.1";
+const VERSI = "3.4";
 const $ = id => document.getElementById(id);
 const RM = n => "RM" + (Number(n)||0).toLocaleString("ms-MY",{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -497,7 +498,7 @@ async function muatData(paksa){
  if(!DB.tetapan||!Object.keys(DB.tetapan).length)DB.tetapan={...TETAPAN_LALAI};
  renderSemua();
  if(!API_URL){status("Mod Demo","Data peranti ini sahaja",true);return}
- if(!tokenSesi()){status("Perlu Log Masuk","Satu URL Web App • baris ke-5",true);tunjukLogMasuk();return}
+ if(!tokenSesi()){status("Perlu Log Masuk","Sila log masuk untuk mula",true);tunjukLogMasuk();return}
  try{status("Menyambung…","Auto kemas kini aktif",true);const d=await apiGet();versiDataSemasa=Number(d.tetapan&&d.tetapan.data_version)||0;DB={tetapan:{...TETAPAN_LALAI,...d.tetapan},produk:d.produk||[],pelanggan:d.pelanggan||[],pembekal:d.pembekal||[],jualan:d.jualan||[],dokumen:d.dokumen||[],ledger:d.ledger||[],pengguna:d.pengguna||[],belian:d.belian||[],syif:d.syif||[],pembayaran:d.pembayaran||[],baucar:d.baucar||[],belanja:d.belanja||[]};pakaiFont(DB.tetapan.warna_font||'auto');pakaiSkala(DB.tetapan.skala_font||100);pakaiBahasa(DB.tetapan.bahasa||'ms');pakaiTema(DB.tetapan.tema_app||'putih');simpanTempatan();status("Dalam Talian","Auto • "+new Date().toLocaleTimeString("ms-MY"),false);sembunyiLogMasuk();renderSemua();segerakPending()}
  catch(e){masukModLuarTalain(e.message);
   // cuba semula di latar dengan had lebih panjang, tanpa ganggu pengguna
@@ -527,13 +528,13 @@ function sembunyiLogMasuk(){const el=$("kunciLogMasuk");if(el)el.classList.remov
 async function logMasukUtama(){
  const nama=$("loginNama").value.trim(),pin=$("loginPinUtama").value;
  try{const r=await apiPost({action:"login",nama,pin});
-  localStorage.setItem("ppkiPosToken",r.token);localStorage.setItem("ppkiPosPengguna",r.nama);
+  localStorage.setItem("ppkiPosToken",r.token);localStorage.setItem("ppkiPosPengguna",r.nama);localStorage.setItem("ppkiPosPeranan",r.peranan);
   sessionStorage.setItem("ppkiPosLogMasuk",r.nama);
   $("juruwangPos").value=r.nama;sembunyiLogMasuk();toast("Selamat datang, "+r.nama+" ("+r.peranan+").");
   await muatData();segerakAntrian();
  }catch(e){toast(e.message)}
 }
-function logKeluar(){localStorage.removeItem("ppkiPosToken");sessionStorage.removeItem("ppkiPosLogMasuk");tunjukLogMasuk();toast("Sesi peranti ini dilog keluar.")}
+function logKeluar(){localStorage.removeItem("ppkiPosToken");localStorage.removeItem("ppkiPosPeranan");sessionStorage.removeItem("ppkiPosLogMasuk");tunjukLogMasuk();toast("Sesi peranti ini dilog keluar.")}
 function antrian(){try{return JSON.parse(localStorage.getItem("ppkiPosAntrian"))||[]}catch(e){return[]}}
 async function segerakAntrian(){
  if(!API_URL||!tokenSesi()||sedangAntrian||!antrian().length)return;
@@ -931,7 +932,7 @@ function borangOrang(jenis,id){
   <div style="grid-column:1/-1"><label>Alamat</label><textarea id="o_alamat" rows="2">${esc(p.alamat||"")}</textarea></div>
   <div style="grid-column:1/-1">${medan("o_nota","Nota",p.nota)}</div></div>`,async()=>{
   const baru={id:p.id||uid(jenis==="pelanggan"?"C":"S"),nama:$("o_nama").value.trim(),telefon:$("o_telefon").value.trim(),emel:$("o_emel").value.trim(),jenis:$("o_jenis").value.trim(),alamat:$("o_alamat").value.trim(),nota:$("o_nota").value.trim()};
-  if(!baru.nama){toast("Nama wajib diisi.");return}
+  if(!baru.nama){toast("Nama pengguna wajib diisi.");return}
   try{await apiPost({action:jenis+"_save",rekod:baru})}catch(e){toast(e.message);return}
   const i=senarai.findIndex(x=>x.id===baru.id);if(i>=0)senarai[i]=baru;else senarai.push(baru);
   simpanTempatan();tutupModal();renderSemua();toast("Rekod disimpan.");
@@ -1289,27 +1290,33 @@ function cetakPenyata(id){
 }
 
 /* Pengguna & syif */
+function ialahMaster(){return localStorage.getItem("ppkiPosPeranan")==="Master Admin"}
 function renderPenggunaSyif(){
  const el=$("senaraiPengguna");if(!el)return;
+ const butang=$("butangTambahPengguna");if(butang)butang.style.display=ialahMaster()?"":"none";
  el.innerHTML=(DB.pengguna||[]).length?DB.pengguna.map(u=>`<div class="baris" style="padding:8px 0;border-bottom:1px dashed var(--edge)">
   <span><b>${esc(u.nama)}</b> <span class="chip">${esc(u.peranan||"Juruwang")}</span>${String(u.aktif||"YA").toUpperCase()==="TIDAK"?'<span class="chip habis">TIDAK AKTIF</span>':""}</span>
-  <button class="tetap kecil" onclick="borangPengguna('${u.id}')">Edit</button></div>`).join("")
+  ${ialahMaster()?`<button class="tetap kecil" onclick="borangPengguna('${u.id}')">Edit</button>`:""}</div>`).join("")
   :'<div class="kosong">Belum ada pengguna. Tambah juruwang supaya setiap jualan direkod atas nama yang betul.</div>';
  const syif=JSON.parse(localStorage.getItem("ppkiPosSyif")||"null");
  $("statusSyif").innerHTML=syif?`<p class="mono">Syif dibuka oleh <b>${esc(syif.juruwang)}</b> pada ${new Date(syif.mula).toLocaleString("ms-MY")} • Modal tunai ${RM(syif.modal)}</p>`
   :'<p class="mono" style="color:var(--muted)">Tiada syif dibuka.</p>';
 }
 function borangPengguna(id){
+ if(!ialahMaster()){toast("Hanya Master Admin boleh menetapkan pengguna dan kata laluan.");return}
  const u=(DB.pengguna||[]).find(x=>x.id===id)||{id:"",nama:"",peranan:"Juruwang",aktif:"YA"};
  bukaModal(id?"Edit Pengguna":"Pengguna Baharu",`<div class="grid g2">
-  ${medan("u_nama","Nama pengguna *",u.nama)}
+  ${medan("u_nama","Nama pengguna (username) *",u.nama)}
   <div><label>Peranan</label><select id="u_peranan"><option ${u.peranan!=="Admin"?"selected":""}>Juruwang</option><option ${u.peranan==="Admin"?"selected":""}>Admin</option></select></div>
-  ${medan("u_pin","PIN log masuk (kosong = kekal)","")}
+  ${medan("u_pin","Kata laluan / PIN (kosong = kekal)","")}
   <div><label>Status</label><select id="u_aktif"><option ${u.aktif!=="TIDAK"?"selected":""}>YA</option><option ${u.aktif==="TIDAK"?"selected":""}>TIDAK</option></select></div></div>
-  <p class="sub" style="line-height:1.7;margin-top:10px">PIN disimpan di pelayan dan tidak dipaparkan semula. Hidupkan "Wajib log masuk" dalam Tetapan Kedai jika mahu skrin log masuk.</p>`,async()=>{
+  <p class="sub" style="line-height:1.7;margin-top:10px">Kata laluan direkod dalam senarai pengguna sistem dan tidak dipaparkan semula dalam app. Pengguna log masuk dengan nama pengguna dan kata laluan ini pada skrin utama. Hidupkan "Wajib log masuk" dalam Tetapan Kedai jika mahu skrin log masuk.</p>`,async()=>{
   const pinAdmin=await mintaPin();
   const baru={id:u.id||uid("U"),nama:$("u_nama").value.trim(),peranan:$("u_peranan").value,aktif:$("u_aktif").value,pin:$("u_pin").value.trim()};
-  if(!baru.nama){toast("Nama wajib diisi.");return}
+  if(!baru.nama){toast("Nama pengguna wajib diisi.");return}
+  if(/^admin$/i.test(baru.nama)){toast('Nama "admin" dikhaskan untuk Master Admin.');return}
+  if(!u.id&&baru.pin.length<4){toast("Kata laluan pengguna baharu mesti sekurang-kurangnya 4 aksara.");return}
+
   try{await apiPost({action:"user_save",pengguna:baru,pin:pinAdmin})}catch(e){toast(e.message);return}
   const senarai=DB.pengguna=DB.pengguna||[],i=senarai.findIndex(x=>x.id===baru.id);
   const simpan={id:baru.id,nama:baru.nama,peranan:baru.peranan,aktif:baru.aktif};
@@ -1510,7 +1517,7 @@ async function ciptaBaucar(){
 }
 async function sandaranPelayan(){
  const pin=await mintaPin();
- try{const r=await apiPost({action:"backup_now",pin});toast("Sandaran Sheet dibuat: "+(r.nama||"siap"))}
+ try{const r=await apiPost({action:"backup_now",pin});toast("Sandaran data dibuat.")}
  catch(e){toast(e.message)}
 }
 

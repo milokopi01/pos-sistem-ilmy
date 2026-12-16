@@ -1,5 +1,5 @@
 /************************************************************
- * PPKI POS CYBERPUNK v3.1 — Code.gs
+ * PPKI POS CYBERPUNK v3.4 — Code.gs
  * Kelab Keusahawanan PPKI SMK Sg Kob
  ************************************************************/
 const SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1wj-A6qNNXqJE2aJEJqNOBhPdB_Ct2MdyyZq2_BxUrnI/edit?gid=0#gid=0";
@@ -9,7 +9,7 @@ const SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1wj-A6qNNXqJE2aJ
  * kemudian Deploy > Manage deployments > Edit > New version.
  * JANGAN kongsi fail ini dalam repo awam.
  ************************************************************/
-const VERSI_BACKEND = "3.1";
+const VERSI_BACKEND = "3.4";
 
 const TAB = {
   tetapan:  { nama: "TETAPAN",      kepala: ["kunci", "nilai"] },
@@ -131,12 +131,38 @@ function semakToken_(token) {
   return sesi;
 }
 function perluAdmin_(sesi) {
-  if (String(sesi.peranan) !== "Admin") throw new Error("Tindakan ini untuk Admin sahaja.");
+  if (["Admin", "Master Admin"].indexOf(String(sesi.peranan)) < 0)
+    throw new Error("Tindakan ini untuk Admin sahaja.");
+}
+function perluMaster_(sesi) {
+  if (String(sesi.peranan) !== "Master Admin")
+    throw new Error("Hanya Master Admin boleh menetapkan pengguna dan kata laluan.");
+}
+/* Master Admin tertanam dalam tab PENGGUNA (id MASTER, nama admin).
+   Kata laluan disimpan sebagai nombor/teks biasa atas permintaan
+   pemilik supaya mudah disemak dan ditukar terus dalam Sheet.
+   Pengguna lain juga direkod dalam tab ini. Sheet mesti kekal
+   peribadi (Restricted) kerana kata laluan boleh dibaca di sini. */
+function barisMaster_() {
+  return baca_("pengguna").find(x => String(x.id) === "MASTER");
+}
+function pastikanMaster_() {
+  let m = barisMaster_();
+  if (!m) {
+    const pinTetapan = String(tetapan_().pin_admin || "");
+    m = { id: "MASTER", nama: "admin", peranan: "Master Admin",
+          pin: pinTetapan || "1234", aktif: "YA" };
+    tulisBaris_("pengguna", m);
+    audit_("MASTER ADMIN", "Akaun Master Admin ditanam dalam PENGGUNA");
+  }
+  return m;
 }
 function semakPin_(pin) {
-  const betul = String(tetapan_().pin_admin || "1234");
-  if (!pinSah_(pin, betul)) throw new Error("PIN Admin salah.");
-  if (betul === String(pin)) simpanTetapan_({ pin_admin: hash_(pin) }); // migrasi ke hash
+  const master = pastikanMaster_();
+  if (!pinSah_(pin, master.pin)) throw new Error("PIN Master Admin salah.");
+  if (String(master.pin) !== String(pin)) { // hash lama ditukar ke teks biasa
+    master.pin = String(pin); kemasKiniBaris_("pengguna", "id", "MASTER", master);
+  }
 }
 function json_(objek) {
   return ContentService.createTextOutput(JSON.stringify(objek))
@@ -201,7 +227,8 @@ function doGet(e) {
       jualan: jualan.slice(0, 200),
       dokumen: dokumen,
       ledger: baca_("ledger").slice(-300).reverse(),
-      pengguna: baca_("pengguna").map(u => ({ id: u.id, nama: u.nama, peranan: u.peranan, aktif: u.aktif })),
+      pengguna: (pastikanMaster_(), baca_("pengguna").filter(u => String(u.id) !== "MASTER")
+        .map(u => ({ id: u.id, nama: u.nama, peranan: u.peranan, aktif: u.aktif }))),
       belian: baca_("belian").slice(-300).reverse(),
       syif: baca_("syif").slice(-100).reverse(),
       pembayaran: baca_("pembayaran").slice(-300).reverse(),
@@ -246,6 +273,8 @@ function prosesPost_(body) {
     const ADMIN_SAHAJA = ["product_save","product_delete","stock_adjust","settings_save",
       "user_save","void_sale","refund","refund_partial","voucher_create","backup_now","purchase"];
     if (ADMIN_SAHAJA.indexOf(action) >= 0) perluAdmin_(sesi);
+    if (["user_save", "settings_save", "voucher_create", "backup_now"].indexOf(action) >= 0)
+      perluMaster_(sesi);
     if (body.client_id && action !== "login") {
       const sudah = baca_("proses").some(x => String(x.client_id) === String(body.client_id));
       if (sudah) return { ok: true, pendua: true }; // hantar semula tidak menggandakan data
@@ -395,7 +424,11 @@ function prosesPost_(body) {
       const t = body.tetapan || {};
       delete t.no_resit_seterusnya; // nombor resit dikawal pelayan
       delete t.data_version;
-      if (t.pin_admin) t.pin_admin = hash_(t.pin_admin);
+      if (t.pin_admin) {
+        const master = pastikanMaster_();
+        master.pin = String(t.pin_admin);
+        kemasKiniBaris_("pengguna", "id", "MASTER", master);
+      }
       simpanTetapan_(t);
 
     } else if (action === "refund") {
@@ -438,9 +471,11 @@ function prosesPost_(body) {
       semakPin_(body.pin);
       const u = body.pengguna || {};
       if (!u.id || !u.nama) throw new Error("Pengguna tidak lengkap.");
+      if (/^admin$/i.test(String(u.nama).trim()) || String(u.id) === "MASTER")
+        throw new Error('Akaun Master Admin tidak boleh diubah melalui senarai pengguna. Tukar kata laluannya dalam Tetapan Kedai.');
       const sediaU = baca_("pengguna").find(x => String(x.id) === String(u.id));
       if (!u.pin && sediaU) u.pin = sediaU.pin;
-      else if (u.pin) u.pin = hash_(u.pin);
+      else if (u.pin) u.pin = String(u.pin);
       if (!kemasKiniBaris_("pengguna", "id", u.id, u)) tulisBaris_("pengguna", u);
       audit_("PENGGUNA", u.nama + " (" + (u.peranan || "Juruwang") + ")");
 
@@ -449,19 +484,26 @@ function prosesPost_(body) {
       const kunciCuba = "login_" + String(body.nama || "admin").toLowerCase();
       const cuba = Number(cache.get(kunciCuba)) || 0;
       if (cuba >= 5) throw new Error("Terlalu banyak percubaan salah. Cuba lagi selepas 10 minit.");
-      let nama = "Admin", peranan = "Admin", sah = false;
-      if (body.id || body.nama) {
+      let nama = "Admin", peranan = "Master Admin", sah = false;
+      const namaMasuk = String(body.nama || "").trim().toLowerCase();
+      if (body.id || (body.nama && namaMasuk !== "admin" && namaMasuk !== "master admin")) {
         const u = baca_("pengguna").find(x =>
           (body.id && String(x.id) === String(body.id)) ||
           (body.nama && String(x.nama).toLowerCase() === String(body.nama).toLowerCase()));
         if (u && String(u.aktif || "YA").toUpperCase() !== "TIDAK" && pinSah_(body.pin, u.pin)) {
           sah = true; nama = u.nama; peranan = u.peranan || "Juruwang";
-          if (String(u.pin) === String(body.pin)) { u.pin = hash_(body.pin); kemasKiniBaris_("pengguna", "id", u.id, u); }
+          if (String(u.pin) !== String(body.pin)) { u.pin = String(body.pin); kemasKiniBaris_("pengguna", "id", u.id, u); }
         }
-      } else if (pinSah_(body.pin, tetapan_().pin_admin || "1234")) {
-        sah = true;
-        if (String(tetapan_().pin_admin || "1234") === String(body.pin))
-          simpanTetapan_({ pin_admin: hash_(body.pin) });
+      } else {
+        // nama pengguna "admin" (atau kosong) = Master Admin dalam PENGGUNA
+        const master = pastikanMaster_();
+        if (String(master.aktif || "YA").toUpperCase() !== "TIDAK" && pinSah_(body.pin, master.pin)) {
+          sah = true; nama = "admin"; peranan = "Master Admin";
+          if (String(master.pin) !== String(body.pin)) {
+            master.pin = String(body.pin);
+            kemasKiniBaris_("pengguna", "id", "MASTER", master);
+          }
+        }
       }
       if (!sah) { cache.put(kunciCuba, String(cuba + 1), 600); throw new Error("Nama atau PIN salah."); }
       cache.remove(kunciCuba);
