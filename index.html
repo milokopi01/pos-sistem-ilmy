@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
 <meta charset="UTF-8">
-<script>const API_URL = "https://script.google.com/macros/s/AKfycbwLB1IlSHyvbJyZ0uj52cR9a_N7kFvslBBk3oOLySJ3UA8-Ougw6HCs28E0gcc2u2OP/exec";</script>
+<script>const API_URL = "https://script.google.com/macros/s/AKfycbwRVQDkBQ7G2KnGa4DTOuOfXG1Wo7ZnqdM7aE004QAxIiHTL8ofHMWxjIEMw_Y-EO34/exec";</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PPKI POS Cyberpunk — Kelab Keusahawanan PPKI</title>
 <meta name="theme-color" id="metaTema" content="#FFFFFF">
@@ -209,7 +209,7 @@ tr:hover td{background:color-mix(in srgb,var(--blue) 5%,transparent)}
   <div><h1>PPKI POS <span>Cyberpunk</span></h1><div class="sub" id="namaKedaiAtas">Kelab Keusahawanan PPKI</div></div>
   <div class="spacer"></div>
   <div class="pill sembunyi">JURUWANG<br><b id="juruwangAtas">—</b></div>
-  <div class="pill"><span class="dot" id="dotStatus"></span><b id="statusSambungan">Memuatkan…</b><div class="sub"><span class="meterSync"></span><span id="statusKecil">HUD v3.6</span></div></div>
+  <div class="pill"><span class="dot" id="dotStatus"></span><b id="statusSambungan">Memuatkan…</b><div class="sub"><span class="meterSync"></span><span id="statusKecil">HUD v3.7</span></div></div>
  </div>
  <nav id="navUtama">
   <button data-skrin="dashboard" class="aktif">▦ Dashboard</button>
@@ -513,7 +513,7 @@ tr:hover td{background:color-mix(in srgb,var(--blue) 5%,transparent)}
    PPKI POS CYBERPUNK v3.0
    
 ============================================================ */
-const VERSI = "3.6";
+const VERSI = "3.7";
 const $ = id => document.getElementById(id);
 const RM = n => "RM" + (Number(n)||0).toLocaleString("ms-MY",{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -559,7 +559,7 @@ async function fetchHadMasa(url,opt,had){
  }finally{clearTimeout(pemasa)}
 }
 function masukModLuarTalain(sebab){
- if(!modLuarTalain)toast("Internet perlahan/terputus — mod luar talian. Data disimpan dalam peranti dan dihantar automatik bila internet kembali.");
+ // senyap: tiada mesej pop-up untuk internet perlahan/terputus
  modLuarTalain=true;
  status("Luar Talian","Simpan dalam peranti • "+antrian().length+" menunggu hantar",true);
  jadwalSync();
@@ -617,10 +617,10 @@ async function muatData(paksa){
    DB={tetapan:{...TETAPAN_LALAI,...d.tetapan},produk:d.produk||[],pelanggan:d.pelanggan||[],pembekal:d.pembekal||[],jualan:d.jualan||[],dokumen:d.dokumen||[],ledger:d.ledger||[],pengguna:d.pengguna||[],belian:d.belian||[],syif:d.syif||[],pembayaran:d.pembayaran||[],baucar:d.baucar||[],belanja:d.belanja||[]};
    simpanTempatan();renderSemua();status("Dalam Talian","Auto • "+new Date().toLocaleTimeString("ms-MY"),false);segerakAntrian();
   }).catch(()=>{});
-  if(paksa)toast("Internet perlahan — app berfungsi luar talian dengan data peranti.")}
+  /* senyap */}
 }
 function status(a,b,off){$("statusSambungan").textContent=a;$("statusKecil").textContent=b;$("dotStatus").className="dot"+(off?" off":"");$("infoSambungan").textContent=API_URL?("Sambungan: AKTIF • "+a):"Sambungan: MOD DEMO (API_URL kosong)"}
-window.addEventListener("online",()=>{toast("Internet kembali — menyegerak…");muatData();segerakAntrian()});
+window.addEventListener("online",()=>{muatData();segerakAntrian()}); // senyap: segerak automatik di latar
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)semakVersiData()});
 window.addEventListener("focus",semakVersiData);
 (function pollAuto(){setTimeout(()=>{semakVersiData();pollAuto()},10000+Math.random()*8000)})(); // jitter: 100 pengguna tidak serentak
