@@ -1,5 +1,5 @@
 /************************************************************
- * PPKI POS CYBERPUNK v3.4 — Code.gs
+ * PPKI POS CYBERPUNK v3.6 — Code.gs
  * Kelab Keusahawanan PPKI SMK Sg Kob
  ************************************************************/
 const SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1wj-A6qNNXqJE2aJEJqNOBhPdB_Ct2MdyyZq2_BxUrnI/edit?gid=0#gid=0";
@@ -9,7 +9,7 @@ const SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1wj-A6qNNXqJE2aJ
  * kemudian Deploy > Manage deployments > Edit > New version.
  * JANGAN kongsi fail ini dalam repo awam.
  ************************************************************/
-const VERSI_BACKEND = "3.4";
+const VERSI_BACKEND = "3.6";
 
 const TAB = {
   tetapan:  { nama: "TETAPAN",      kepala: ["kunci", "nilai"] },

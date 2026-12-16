@@ -2,14 +2,14 @@
 <html lang="ms">
 <head>
 <meta charset="UTF-8">
-<script>const API_URL = "https://script.google.com/macros/s/AKfycbyVFWtgmihe7KVxmkSXh6G6ClTvBv-YscXDlbZOEvQtmOnaiCHnT0QHyGiOE6izdGjQ/exec";</script>
+<script>const API_URL = "https://script.google.com/macros/s/AKfycbwRVQDkBQ7G2KnGa4DTOuOfXG1Wo7ZnqdM7aE004QAxIiHTL8ofHMWxjIEMw_Y-EO34/exec";</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PPKI POS Cyberpunk — Kelab Keusahawanan PPKI</title>
 <meta name="theme-color" id="metaTema" content="#FFFFFF">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* 5 templet warna — PUTIH ialah lalai. Font sentiasa kontras dengan templet. */
 :root,[data-tema="putih"]{--bg:#F4F6FB;--panel:#FFFFFF;--panel2:#FFFFFF;--edge:#D7DEEB;--cyan:#006B5E;--blue:#2563EB;--text:#0B1730;--muted:#3D4E6B;--red:#D92D4B;--amber:#B54708;--green:#067647;--input:#FFFFFF;--header:rgba(255,255,255,.92);--btn:#FFFFFF;--btn2:#EEF2F9;--shadow:rgba(20,33,61,.16);--led:0 10px 30px -5px rgba(0,122,107,.28)}
@@ -59,7 +59,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{color:var(--cyan);te
 .ringkasan{font-family:'JetBrains Mono',monospace}.ringkasan div{display:flex;justify-content:space-between;padding:6px 0;color:var(--muted)}.ringkasan .jumlah{font-size:24px;color:var(--text);border-top:1px solid var(--cyan);margin-top:8px;padding-top:12px}.ringkasan .jumlah b{color:var(--cyan)}
 .modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);display:none;place-items:center;padding:16px}.modal.buka{display:grid}
 .modal .kotak{width:min(760px,100%);max-height:92vh;overflow:auto}
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,90px);z-index:100;background:var(--panel2);border:1px solid var(--cyan);color:var(--text);padding:14px 18px;box-shadow:var(--led);transition:.25s;max-width:92vw;text-align:center;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,90px);z-index:300;background:var(--panel2);border:1px solid var(--cyan);color:var(--text);padding:14px 18px;box-shadow:var(--led);transition:.25s;max-width:92vw;text-align:center;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
 .toast.tunjuk{transform:translate(-50%,0)}
 .kosong{color:var(--muted);text-align:center;padding:34px 12px;border:1px dashed var(--edge)}
 canvas{width:100%;height:230px;display:block}
@@ -106,6 +106,100 @@ th{font-size:11px}td{color:var(--text)}
 #kunciLogMasuk.buka{display:grid}
 .meterSync{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);margin-right:6px;animation:denyut 2s infinite}
 @keyframes denyut{50%{opacity:.35}}
+
+.kotakRalat{display:none;margin-top:14px;padding:14px 16px;border:1.5px solid var(--red);border-radius:14px;
+ background:color-mix(in srgb,var(--red) 10%,var(--panel));color:var(--text);line-height:1.65;text-align:left}
+.kotakRalat.tunjuk{display:block}
+.kotakRalat b{color:var(--red)}
+.logRalat{font-family:'JetBrains Mono',monospace;font-size:12px;white-space:pre-wrap;word-break:break-word;
+ max-height:220px;overflow:auto;background:var(--input);border:1px solid var(--edge);border-radius:12px;padding:12px}
+/* ============ v3.6 REKA BENTUK MODEN PREMIUM ============ */
+:root,[data-tema="putih"]{--bg:#EEF1F8;--panel:rgba(255,255,255,.82);--panel2:rgba(255,255,255,.95);
+--edge:rgba(99,102,241,.16);--cyan:#0EA47A;--blue:#4F46E5;--text:#0F172A;--muted:#475569;
+--input:#FFFFFF;--header:rgba(255,255,255,.72);--btn:#FFFFFF;--btn2:#EEF2FF;
+--shadow:rgba(79,70,229,.14);--led:0 18px 40px -12px rgba(79,70,229,.35)}
+body{font-family:'Plus Jakarta Sans','Space Grotesk',system-ui,sans-serif;
+ background:
+ radial-gradient(1000px 560px at 88% -12%,rgba(99,102,241,.28),transparent 60%),
+ radial-gradient(860px 520px at -12% 8%,rgba(20,184,166,.24),transparent 55%),
+ radial-gradient(700px 460px at 55% 115%,rgba(236,72,153,.14),transparent 60%),var(--bg);
+ background-attachment:fixed}
+body:before{display:none}
+header{border-bottom:1px solid color-mix(in srgb,var(--edge) 70%,transparent);
+ box-shadow:0 10px 40px -18px var(--shadow);backdrop-filter:blur(22px) saturate(1.5)}
+.logo{border-radius:18px;clip-path:none;border:none;color:#fff;font-weight:800;
+ background:linear-gradient(135deg,#14B8A6,#4F46E5 60%,#9333EA);
+ box-shadow:0 14px 30px -8px rgba(79,70,229,.55)}
+h1{font-weight:800;letter-spacing:-.02em;text-transform:none;
+ background:linear-gradient(90deg,var(--text),var(--blue),#9333EA);
+ -webkit-background-clip:text;background-clip:text;color:transparent}
+h1 span{color:transparent}
+.sub{letter-spacing:.08em;font-weight:600}
+.pill{border-radius:999px;clip-path:none;background:color-mix(in srgb,var(--panel) 80%,transparent);
+ backdrop-filter:blur(12px);box-shadow:0 8px 24px -12px var(--shadow);font-weight:600}
+nav{gap:6px;padding-bottom:14px}
+nav button{border-radius:999px;border:1px solid transparent;background:transparent;
+ font-weight:700;padding:11px 18px;color:var(--muted);transition:.22s}
+nav button:hover{background:color-mix(in srgb,var(--blue) 10%,transparent);color:var(--text);transform:translateY(-1px)}
+nav button.aktif{background:linear-gradient(90deg,#0EA47A,#4F46E5);color:#fff;border:none;
+ box-shadow:0 12px 28px -8px rgba(79,70,229,.55)}
+main{max-width:1440px}
+.kad{border-radius:24px;clip-path:none;padding:22px;
+ background:linear-gradient(160deg,var(--panel2),var(--panel));
+ backdrop-filter:blur(18px) saturate(1.4);
+ border:1px solid color-mix(in srgb,var(--edge) 80%,transparent);
+ box-shadow:0 24px 50px -22px var(--shadow),inset 0 1px 0 rgba(255,255,255,.35)}
+.kad:before{display:none}
+.kad:hover{transform:translateY(-3px);box-shadow:0 34px 64px -24px var(--shadow),var(--led)}
+.kad h2,.kad h3{text-transform:none;letter-spacing:-.01em;font-weight:800}
+.kad h2:before{content:"";display:inline-block;width:10px;height:10px;border-radius:4px;margin-right:10px;
+ background:linear-gradient(135deg,#14B8A6,#4F46E5);box-shadow:0 4px 12px rgba(79,70,229,.45)}
+.label{letter-spacing:.1em;font-weight:800}
+.besar{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;letter-spacing:-.03em}
+.besar.sian{background:linear-gradient(90deg,#0EA47A,#4F46E5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ledline{height:5px;border-radius:99px;background:linear-gradient(90deg,#14B8A6,#4F46E5,#EC4899)}
+button{border-radius:14px;font-weight:700;transition:.2s;border:1px solid var(--edge)}
+button:hover{transform:translateY(-1px)}
+button.utama{background:linear-gradient(90deg,#0EA47A,#4F46E5);border:none;color:#fff;
+ box-shadow:0 14px 30px -10px rgba(79,70,229,.55)}
+button.utama:hover{box-shadow:0 20px 38px -10px rgba(79,70,229,.65)}
+input,select,textarea{border-radius:14px;border:1.5px solid var(--edge);padding:13px 15px;
+ font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;background:var(--input)}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);
+ box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 18%,transparent);outline:none}
+label{font-weight:700;letter-spacing:.04em}
+table{border-collapse:separate;border-spacing:0}
+th{text-transform:uppercase;letter-spacing:.08em;color:var(--muted);border-bottom:2px solid var(--edge)}
+td{border-bottom:1px solid color-mix(in srgb,var(--edge) 55%,transparent);padding:12px 10px}
+tr:hover td{background:color-mix(in srgb,var(--blue) 5%,transparent)}
+.chip{border-radius:999px;padding:4px 10px;font-weight:700;background:color-mix(in srgb,var(--blue) 8%,transparent)}
+.produk{border-radius:20px;overflow:hidden;border:1px solid var(--edge);
+ background:linear-gradient(170deg,var(--panel2),var(--panel));box-shadow:0 16px 36px -20px var(--shadow)}
+.produk:hover{transform:translateY(-4px) scale(1.01)}
+.produk img{height:118px}
+.produk .harga{background:linear-gradient(90deg,#0EA47A,#4F46E5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kosong{border-radius:18px;border:1.5px dashed color-mix(in srgb,var(--blue) 35%,transparent);
+ background:color-mix(in srgb,var(--blue) 4%,transparent)}
+.modal .kotak{border-radius:26px}
+.toast{border-radius:16px;clip-path:none;border:none;color:#fff;font-weight:700;
+ background:linear-gradient(90deg,#0F172A,#312E81);box-shadow:0 24px 50px -16px rgba(15,23,42,.55)}
+#kunciLogMasuk{background:radial-gradient(900px 540px at 85% -10%,rgba(99,102,241,.35),transparent 60%),
+ radial-gradient(760px 480px at -10% 110%,rgba(20,184,166,.32),transparent 55%),color-mix(in srgb,var(--bg) 72%,transparent)}
+#kunciLogMasuk .kad{border-radius:28px;box-shadow:0 40px 90px -30px rgba(79,70,229,.5)}
+.swatch button{border-radius:999px}
+.heroModen{border-radius:28px;padding:30px;color:#fff;position:relative;overflow:hidden;
+ background:linear-gradient(120deg,#0F766E,#4F46E5 55%,#9333EA);
+ box-shadow:0 34px 70px -26px rgba(79,70,229,.65);margin-bottom:16px}
+.heroModen:after{content:"";position:absolute;right:-70px;top:-90px;width:300px;height:300px;border-radius:50%;
+ background:radial-gradient(circle,rgba(255,255,255,.32),transparent 65%)}
+.heroModen h2{margin:0 0 6px;font-size:clamp(24px,4vw,38px);font-weight:800;letter-spacing:-.02em}
+.heroModen p{margin:0;opacity:.92;font-weight:600}
+.heroModen .baris{margin-top:20px;position:relative;z-index:1}
+.heroModen button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(8px)}
+.heroModen button.utama{background:#fff;color:#3730A3;box-shadow:0 16px 34px -12px rgba(0,0,0,.45)}
+.skrin.aktif{animation:masuk .38s cubic-bezier(.22,1,.36,1)}
+@keyframes masuk{from{opacity:0;transform:translateY(14px) scale(.995)}}
+@media(max-width:760px){.kad{border-radius:20px;padding:17px}.heroModen{padding:22px;border-radius:22px}}
 </style>
 </head>
 <body>
@@ -115,7 +209,7 @@ th{font-size:11px}td{color:var(--text)}
   <div><h1>PPKI POS <span>Cyberpunk</span></h1><div class="sub" id="namaKedaiAtas">Kelab Keusahawanan PPKI</div></div>
   <div class="spacer"></div>
   <div class="pill sembunyi">JURUWANG<br><b id="juruwangAtas">—</b></div>
-  <div class="pill"><span class="dot" id="dotStatus"></span><b id="statusSambungan">Memuatkan…</b><div class="sub"><span class="meterSync"></span><span id="statusKecil">HUD v3.4</span></div></div>
+  <div class="pill"><span class="dot" id="dotStatus"></span><b id="statusSambungan">Memuatkan…</b><div class="sub"><span class="meterSync"></span><span id="statusKecil">HUD v3.6</span></div></div>
  </div>
  <nav id="navUtama">
   <button data-skrin="dashboard" class="aktif">▦ Dashboard</button>
@@ -133,6 +227,15 @@ th{font-size:11px}td{color:var(--text)}
 
 <main>
 <section class="skrin aktif" id="skrin-dashboard">
+ <div class="heroModen">
+  <h2 id="heroSalam">Selamat datang 👋</h2>
+  <p id="heroTarikh">Sistem POS moden anda, sedia untuk jualan hari ini.</p>
+  <div class="baris">
+   <div class="tetap"><button class="utama" onclick="pergi('pos')">⬢ Mula Jualan POS</button></div>
+   <div class="tetap"><button onclick="pergi('produk')">▤ Produk &amp; Stok</button></div>
+   <div class="tetap"><button onclick="pergi('laporan')">◈ Laporan</button></div>
+  </div>
+ </div>
  <div class="grid g4">
   <div class="kad" data-koord="DB.01"><div class="label">Jualan hari ini</div><div class="besar sian" id="statHariIni">RM0.00</div><div class="ledline"></div><div class="mono" id="statTransaksi">0 transaksi</div></div>
   <div class="kad" data-koord="DB.02"><div class="label">Jualan bulan ini</div><div class="besar" id="statBulan">RM0.00</div><div class="ledline"></div><div class="mono" id="statUntung">Untung kasar RM0.00</div></div>
@@ -334,6 +437,13 @@ th{font-size:11px}td{color:var(--text)}
    <div><label>Nilai (RM)</label><input id="baucarNilai" type="number" min="0" step="0.01"></div>
    <div class="tetap"><button class="utama" onclick="ciptaBaucar()">+ Cipta</button></div></div>
   </div>
+  <div class="kad" data-koord="SET.10"><h2>Diagnostik &amp; Pengesanan Ralat</h2>
+   <div id="infoDiagnostik" class="mono" style="line-height:1.9"></div>
+   <div class="baris" style="margin:12px 0"><button onclick="ujiSambungan()">🔍 Uji Sambungan</button>
+   <button onclick="salinLaporanRalat()">Salin Laporan Ralat</button>
+   <button onclick="kosongLogRalat()">Kosongkan Log</button></div>
+   <div class="logRalat" id="logRalat">Tiada ralat direkodkan.</div>
+  </div>
   <div class="kad" data-koord="SET.09"><h2>Sandaran &amp; Keselamatan</h2>
    <p style="color:var(--muted);line-height:1.8">• Log masuk token wajib — API menolak permintaan tanpa token sah.<br>
    • PIN disimpan berhash, percubaan salah dihadkan.<br>
@@ -391,7 +501,8 @@ th{font-size:11px}td{color:var(--text)}
  <p style="color:var(--muted);text-align:center;line-height:1.7">Selamat datang. Sila log masuk untuk menggunakan sistem POS ini.</p>
  <label>Nama pengguna</label><input id="loginNama" list="senaraiJuruwang" placeholder="admin" autocomplete="username">
  <div style="height:10px"></div><label>Kata laluan / PIN</label><input id="loginPinUtama" type="password" placeholder="••••" autocomplete="current-password">
- <div style="height:14px"></div><button class="utama" style="width:100%;padding:16px" onclick="logMasukUtama()">⬢ LOG MASUK</button>
+ <div class="kotakRalat" id="ralatLogMasuk" role="alert"></div>
+ <div style="height:14px"></div><button class="utama" id="butangLogMasuk" style="width:100%;padding:16px" onclick="logMasukUtama()">⬢ LOG MASUK</button>
  <div class="baris" style="margin-top:10px"><button onclick="logKeluar()">Log Keluar Peranti Ini</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
@@ -402,7 +513,7 @@ th{font-size:11px}td{color:var(--text)}
    PPKI POS CYBERPUNK v3.0
    
 ============================================================ */
-const VERSI = "3.4";
+const VERSI = "3.6";
 const $ = id => document.getElementById(id);
 const RM = n => "RM" + (Number(n)||0).toLocaleString("ms-MY",{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -527,12 +638,34 @@ function tunjukLogMasuk(){const el=$("kunciLogMasuk");if(el)el.classList.add("bu
 function sembunyiLogMasuk(){const el=$("kunciLogMasuk");if(el)el.classList.remove("buka")}
 async function logMasukUtama(){
  const nama=$("loginNama").value.trim(),pin=$("loginPinUtama").value;
- try{const r=await apiPost({action:"login",nama,pin});
+ const kotak=$("ralatLogMasuk"),butang=$("butangLogMasuk");
+ kotak.className="kotakRalat";kotak.innerHTML="";
+ if(!pin){tunjukRalatLogMasuk("Kata laluan kosong","Isi kata laluan / PIN kemudian tekan LOG MASUK.");return}
+ butang.disabled=true;butang.textContent="⏳ MENYEMAK…";
+ try{
+  const kesihatan=await semakKesihatan();
+  if(kesihatan&&kesihatan.versi&&kesihatan.versi!==VERSI){
+   tunjukRalatLogMasuk("Versi sistem pelayan lama (v"+kesihatan.versi+")",
+    "App ini v"+VERSI+" tetapi pelayan masih v"+kesihatan.versi+". Tampal Code.gs v"+VERSI+
+    " kemudian Deploy &gt; Manage deployments &gt; Edit &gt; <b>New version</b>, dan cuba log masuk semula.");
+   rekodRalat("VERSI_PELAYAN","Backend v"+kesihatan.versi+" vs app v"+VERSI);
+   return;
+  }
+  const r=await apiPost({action:"login",nama,pin},15000);
+  if(!r.token)throw new Error("Pelayan tidak memulangkan token sesi. Semak versi Code.gs yang terdeploy.");
   localStorage.setItem("ppkiPosToken",r.token);localStorage.setItem("ppkiPosPengguna",r.nama);localStorage.setItem("ppkiPosPeranan",r.peranan);
   sessionStorage.setItem("ppkiPosLogMasuk",r.nama);
   $("juruwangPos").value=r.nama;sembunyiLogMasuk();toast("Selamat datang, "+r.nama+" ("+r.peranan+").");
   await muatData();segerakAntrian();
- }catch(e){toast(e.message)}
+ }catch(e){
+  const info=kelasRalat(e);
+  tunjukRalatLogMasuk(info.tajuk,info.cadangan+"<br><span class='mono'>"+esc(e.message)+"</span>");
+  rekodRalat(info.kod,e.message);
+ }finally{butang.disabled=false;butang.textContent="⬢ LOG MASUK"}
+}
+function tunjukRalatLogMasuk(tajuk,isi){
+ const kotak=$("ralatLogMasuk");if(!kotak)return;
+ kotak.innerHTML="<b>⚠ "+esc(tajuk)+"</b><br>"+isi;kotak.className="kotakRalat tunjuk";
 }
 function logKeluar(){localStorage.removeItem("ppkiPosToken");localStorage.removeItem("ppkiPosPeranan");sessionStorage.removeItem("ppkiPosLogMasuk");tunjukLogMasuk();toast("Sesi peranti ini dilog keluar.")}
 function antrian(){try{return JSON.parse(localStorage.getItem("ppkiPosAntrian"))||[]}catch(e){return[]}}
@@ -582,6 +715,12 @@ function renderSemua(){
  $("bilTahan").textContent=typeof bilTertahan==="function"?bilTertahan():0;
 }
 function renderDashboard(){
+ const hero=$("heroSalam");
+ if(hero){const jam=new Date().getHours();
+  hero.textContent=(jam<12?"Selamat pagi":jam<19?"Selamat petang":"Selamat malam")+
+   ", "+(localStorage.getItem("ppkiPosPengguna")||"Admin")+" 👋";
+  $("heroTarikh").textContent=new Date().toLocaleDateString("ms-MY",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+
+   " • "+((DB.tetapan&&DB.tetapan.nama_kedai)||"PPKI POS");}
  const kini=hariIni(),bulan=kini.slice(0,7),sah=jualanSah();
  const hari=sah.filter(j=>String(j.tarikh).slice(0,10)===kini),bln=sah.filter(j=>String(j.tarikh).slice(0,7)===bulan);
  $("statHariIni").textContent=RM(jumlahJualan(hari));$("statTransaksi").textContent=hari.length+" transaksi hari ini";
@@ -1001,7 +1140,7 @@ function renderTetapan(){
   document.querySelectorAll("#borangPrinter input").forEach(i=>i.addEventListener("input",pratontonResit));
  }
  $("pemilihTema").innerHTML=TEMA.map(x=>`<button data-tema="${x[0]}" class="${(t.tema_app||"putih")===x[0]?"aktif":""}" onclick="pilihTema('${x[0]}')"><span class="titik" style="background:linear-gradient(135deg,${x[2]} 50%,${x[3]} 50%)"></span>${x[1]}</button>`).join("");
- pratontonResit();if(typeof renderPromoBaucar==="function")renderPromoBaucar();if(typeof renderPenggunaSyif==="function")renderPenggunaSyif();if(typeof renderStatusGadget==="function")renderStatusGadget();
+ pratontonResit();if(typeof renderPromoBaucar==="function")renderPromoBaucar();if(typeof renderDiagnostik==="function")renderDiagnostik();if(typeof renderPenggunaSyif==="function")renderPenggunaSyif();if(typeof renderStatusGadget==="function")renderStatusGadget();
 }
 function pilihTema(nama){DB.tetapan.tema_app=nama;pakaiTema(nama);renderTetapan();toast("Tema "+nama+" dipilih — tekan Simpan Tetapan untuk kekalkan untuk semua peranti.")}
 function tetapanDariBorang(){
@@ -1614,6 +1753,87 @@ cariDanTambah=function(kod){
  }
  cariAsal(kod);
 };
+</script>
+<script>
+/* ---------- v3.5: sistem pengesanan ralat profesional ---------- */
+let versiBackend="?";
+function rekodRalat(kod,mesej){
+ try{
+  const log=JSON.parse(localStorage.getItem("ppkiPosLogRalat")||"[]");
+  log.unshift({masa:new Date().toISOString(),kod,mesej:String(mesej||"").slice(0,300),
+    skrin:document.querySelector(".skrin.aktif")?.id||"-"});
+  localStorage.setItem("ppkiPosLogRalat",JSON.stringify(log.slice(0,50)));
+ }catch(e){}
+ renderDiagnostik();
+}
+function kelasRalat(e){
+ const m=String(e&&e.message||e);
+ if(/abort|tamat masa/i.test(m))return{kod:"TAMAT_MASA",tajuk:"Sambungan terlalu perlahan",
+  cadangan:"Internet melebihi had masa. Semak sambungan internet dan cuba lagi; data dalam peranti tidak hilang."};
+ if(/failed to fetch|network|load failed/i.test(m))return{kod:"RANGKAIAN",tajuk:"Tiada sambungan internet",
+  cadangan:"Semak Wi-Fi/data mudah alih. App boleh terus digunakan luar talian dan data dihantar automatik bila internet kembali."};
+ if(/nama atau pin salah|pin master|pin admin/i.test(m))return{kod:"KATA_LALUAN",tajuk:"Nama pengguna atau kata laluan salah",
+  cadangan:"Master Admin: nama pengguna <b>admin</b>. Kata laluan ialah PIN yang ditetapkan (lalai 1234 jika belum ditukar). Pengguna lain guna nama dan kata laluan yang Master Admin tetapkan."};
+ if(/terlalu banyak percubaan/i.test(m))return{kod:"DISEKAT",tajuk:"Log masuk disekat sementara",
+  cadangan:"Terlalu banyak percubaan salah. Tunggu 10 minit dan cuba lagi dengan kata laluan yang betul."};
+ if(/sesi tamat|sila log masuk/i.test(m))return{kod:"SESI",tajuk:"Sesi telah tamat",
+  cadangan:"Log masuk semula untuk meneruskan."};
+ if(/master admin sahaja|admin sahaja/i.test(m))return{kod:"KEBENARAN",tajuk:"Tiada kebenaran",
+  cadangan:"Tindakan ini hanya untuk Master Admin. Log masuk sebagai admin jika perlu."};
+ if(/tidak cukup/i.test(m))return{kod:"STOK",tajuk:"Stok tidak mencukupi",cadangan:"Semak baki stok produk dan laraskan kuantiti dalam bakul."};
+ if(/tidak dikenali/i.test(m))return{kod:"VERSI_PELAYAN",tajuk:"Versi pelayan tidak sepadan",
+  cadangan:"Deploy fail pelayan versi terkini sebagai <b>New version</b> pada deployment sedia ada, kemudian hard refresh."};
+ return{kod:"PELAYAN",tajuk:"Ralat sistem",cadangan:"Cuba sekali lagi. Jika berulang, buka Tetapan &gt; Diagnostik dan salin laporan ralat untuk dihantar kepada pentadbir."};
+}
+async function semakKesihatan(){
+ try{
+  const r=await fetchHadMasa(API_URL+"?t="+Date.now(),null,8000);
+  const j=await r.json();
+  if(j&&j.versi)versiBackend=j.versi;
+  return j;
+ }catch(e){rekodRalat(kelasRalat(e).kod,"Semakan kesihatan: "+e.message);return null}
+}
+function renderDiagnostik(){
+ const info=$("infoDiagnostik"),logEl=$("logRalat");if(!info)return;
+ info.innerHTML="Versi app: <b>v"+VERSI+"</b> • Versi pelayan: <b>v"+versiBackend+"</b>"+
+  (versiBackend!=="?"&&versiBackend!==VERSI?' <span style="color:var(--red)">⚠ TIDAK SEPADAN — deploy fail pelayan v'+VERSI+' New version</span>':" ✓")+
+  "<br>Status: <b>"+(modLuarTalain?"Luar Talian":"Dalam Talian")+"</b> • Latensi: <b>"+latensiMs+"ms</b>"+
+  "<br>Antrian belum dihantar: <b>"+antrian().length+"</b> • Pengguna: <b>"+esc(localStorage.getItem("ppkiPosPengguna")||"—")+
+  "</b> ("+esc(localStorage.getItem("ppkiPosPeranan")||"—")+")";
+ let log=[];try{log=JSON.parse(localStorage.getItem("ppkiPosLogRalat")||"[]")}catch(e){}
+ logEl.textContent=log.length?log.map(x=>x.masa.slice(0,19).replace("T"," ")+" ["+x.kod+"] "+x.mesej).join("\n")
+  :"Tiada ralat direkodkan.";
+}
+async function ujiSambungan(){
+ toast("Menguji sambungan…");
+ const mula=Date.now();const h=await semakKesihatan();
+ if(h&&h.ok)toast("Sambungan OK • pelayan v"+h.versi+" • "+(Date.now()-mula)+"ms");
+ else toast("Sambungan gagal — semak log ralat di bawah.");
+ renderDiagnostik();
+}
+function salinLaporanRalat(){
+ const teks="LAPORAN RALAT PPKI POS\nVersi app: v"+VERSI+"\nVersi pelayan: v"+versiBackend+
+  "\nMasa: "+new Date().toLocaleString("ms-MY")+"\nPeranti: "+perantiInfo()+
+  "\nAntrian: "+antrian().length+"\n\n"+($("logRalat")?$("logRalat").textContent:"");
+ if(navigator.clipboard)navigator.clipboard.writeText(teks).then(()=>toast("Laporan ralat disalin."));
+ else toast("Pelayar tidak menyokong salin automatik.");
+}
+function kosongLogRalat(){localStorage.removeItem("ppkiPosLogRalat");renderDiagnostik();toast("Log ralat dikosongkan.")}
+window.addEventListener("error",e=>{
+ rekodRalat("APP",e.message+" ("+(e.filename||"").split("/").pop()+":"+e.lineno+")");
+ toast("⚠ Ralat app dikesan dan direkodkan dalam Tetapan > Diagnostik.");
+});
+window.addEventListener("unhandledrejection",e=>{
+ const m=String(e.reason&&e.reason.message||e.reason);
+ rekodRalat(kelasRalat(e.reason).kod,m);
+});
+const toastAsal=toast;
+toast=function(m){
+ if(/salah|gagal|ralat|tidak dapat|ditolak|terputus/i.test(String(m)))rekodRalat(kelasRalat(new Error(m)).kod,m);
+ toastAsal(m);
+};
+document.addEventListener("DOMContentLoaded",()=>{semakKesihatan().then(renderDiagnostik)});
+setInterval(renderDiagnostik,15000);
 </script>
 </body>
 </html>
